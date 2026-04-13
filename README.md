@@ -12,10 +12,6 @@ Lin Clean is a small Tkinter-based GUI cleaner aimed at openSUSE users who prefe
 - Show large folders in Home
 - Launch Filelight when installed
 
-## Packaging notes
-
-This source tree is prepared for RPM packaging on openSUSE and for publishing through OBS.
-
 ## License note
 
 ## License
