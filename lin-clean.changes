@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Wed Apr 08 2026 - you@example.invalid
+
+- Initial package
+- Add desktop file, AppStream metainfo, and scalable SVG icon
+- Package Tkinter GUI cleaner for openSUSE and OBS publication

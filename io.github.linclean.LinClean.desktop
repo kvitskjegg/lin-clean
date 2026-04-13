@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Lin Clean
+GenericName=System Cleaner
+Comment=Clean package cache, old snapshots, logs, and other removable data
+Exec=lin-clean
+Icon=io.github.linclean.LinClean
+Terminal=false
+Categories=System;Utility;
+Keywords=cleanup;cache;logs;snapper;zypper;flatpak;disk;
+StartupNotify=true

@@ -1,5 +1,6 @@
-# lin-clean
-Simple GUI cleaner for openSUSE systems  Lin Clean is a simple desktop utility for openSUSE users who want to free disk space using a graphical interface instead of manually running cleanup commands. It can clean zypper package cache, old snapper snapshots, old journald logs, user cache in ~/.cache, and unused Flatpak data.
+# Lin Clean
+
+Lin Clean is a small Tkinter-based GUI cleaner aimed at openSUSE users who prefer a simple desktop tool instead of running cleanup commands manually in a terminal.
 
 ## Features
 
@@ -11,6 +12,10 @@ Simple GUI cleaner for openSUSE systems  Lin Clean is a simple desktop utility f
 - Show large folders in Home
 - Launch Filelight when installed
 
+## Packaging notes
+
+This source tree is prepared for RPM packaging on openSUSE and for publishing through OBS.
+
 ## License note
 
 ## License
@@ -19,3 +24,4 @@ This project is licensed under the GNU General Public License v3.0 or later.
 
 ```bash
 python3 lin-clean.py
+```

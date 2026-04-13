@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.linclean.LinClean</id>
+
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>Lin Clean</name>
+  <summary>Simple GUI cleaner for openSUSE systems</summary>
+
+  <description>
+    <p>
+      Lin Clean is a simple graphical tool for cleaning safe-to-remove system data on openSUSE systems.
+    </p>
+    <p>
+      It supports cleaning zypper package cache, old snapper snapshots, journald logs,
+      user cache (~/.cache), and unused Flatpak data.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.linclean.LinClean.desktop</launchable>
+
+  <categories>
+    <category>System</category>
+    <category>Utility</category>
+  </categories>
+
+  <provides>
+    <binary>lin-clean</binary>
+  </provides>
+
+  <url type="homepage">https://github.com/REPLACE_ME/lin-clean</url>
+  <url type="bugtracker">https://github.com/REPLACE_ME/lin-clean/issues</url>
+
+  <developer id="io.github.linclean">
+    <name>Bjarte</name>
+  </developer>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.2.0" date="2026-04-08"/>
+  </releases>
+</component>
