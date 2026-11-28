@@ -1,5 +1,5 @@
 Name:           lin-clean
-Version:        0.2.0
+Version:        1.0.0
 Release:        0
 Summary:        Simple GUI cleaner for openSUSE systems
 License:        GPL-3.0-or-later
@@ -35,20 +35,33 @@ user cache in ~/.cache, and unused Flatpak data.
 # Nothing to build.
 
 %install
-install -Dpm0755 lin-clean.py %{buildroot}%{_bindir}/lin-clean
-install -Dpm0644 io.github.linclean.LinClean.desktop %{buildroot}%{_datadir}/applications/io.github.linclean.LinClean.desktop
-install -Dpm0644 io.github.linclean.LinClean.metainfo.xml %{buildroot}%{_datadir}/metainfo/io.github.linclean.LinClean.metainfo.xml
-install -Dpm0644 io.github.linclean.LinClean.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.github.linclean.LinClean.svg
-install -Dpm0644 README.md %{buildroot}%{_docdir}/%{name}/README.md
-install -Dpm0644 LICENSE %{buildroot}%{_docdir}/%{name}/LICENSE
+install -Dpm0755 lin-clean.py \
+    %{buildroot}%{_bindir}/lin-clean
+
+install -Dpm0644 io.github.linclean.LinClean.desktop \
+    %{buildroot}%{_datadir}/applications/io.github.linclean.LinClean.desktop
+
+install -Dpm0644 io.github.linclean.LinClean.metainfo.xml \
+    %{buildroot}%{_datadir}/metainfo/io.github.linclean.LinClean.metainfo.xml
+
+install -Dpm0644 io.github.linclean.LinClean.svg \
+    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.github.linclean.LinClean.svg
+
+desktop-file-validate \
+    %{buildroot}%{_datadir}/applications/io.github.linclean.LinClean.desktop
+
+appstream-util validate-relax --nonet \
+    %{buildroot}%{_datadir}/metainfo/io.github.linclean.LinClean.metainfo.xml
+
 
 desktop-file-validate %{buildroot}%{_datadir}/applications/io.github.linclean.LinClean.desktop
 appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/io.github.linclean.LinClean.metainfo.xml
 
 %files
-%license %{_docdir}/%{name}/LICENSE
-%doc %{_docdir}/%{name}/README.md
 %{_bindir}/lin-clean
 %{_datadir}/applications/io.github.linclean.LinClean.desktop
 %{_datadir}/metainfo/io.github.linclean.LinClean.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/io.github.linclean.LinClean.svg
+
+%doc README.md
+%license LICENSE

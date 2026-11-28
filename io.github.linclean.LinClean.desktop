@@ -7,6 +7,6 @@ Comment=Clean package cache, old snapshots, logs, and other removable data
 Exec=lin-clean
 Icon=io.github.linclean.LinClean
 Terminal=false
-Categories=System;Utility;
+Categories=System;
 Keywords=cleanup;cache;logs;snapper;zypper;flatpak;disk;
 StartupNotify=true
