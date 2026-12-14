@@ -1,3 +1,166 @@
+# Lin Clean
+
+**Lightweight. Fast. Simple. Safe.**
+
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Rust](https://img.shields.io/badge/Rust-Slint-orange)
+![openSUSE](https://img.shields.io/badge/openSUSE-supported-73BA25)
+![License](https://img.shields.io/badge/license-GPL--3.0-green)
+
+Lin Clean is a lightweight graphical system cleaner for openSUSE, built with Rust and the Slint UI toolkit.
+
+Designed for users who want a clean and well-maintained Linux system without unnecessary complexity or aggressive cleaning methods.
+
+## Download & Installation
+
+### Recommended — openSUSE RPM packages
+
+Prebuilt packages are available through the openSUSE Build Service.
+
+**[Download and install Lin Clean](https://software.opensuse.org/download.html?project=home%3Abjarte_k&package=lin-clean)**
+
+Select your openSUSE distribution and follow the installation instructions.
+
+| Distribution | Architecture |
+|---|---|
+| openSUSE Tumbleweed | x86_64, i586 |
+| openSUSE Slowroll | x86_64, i586 |
+| openSUSE Leap 16.1 | x86_64, aarch64 |
+| openSUSE Leap 16.0 | x86_64, aarch64 |
+
+All eight OBS build targets have passed successfully for version 2.0.0.
+
+If you already have the Linux Desktop Tools repository enabled, simply run:
+
+```bash
+sudo zypper install lin-clean
+```
+
+### Source code
+
+Source archives are available on the [GitHub Releases](https://github.com/kvitskjegg/lin-clean/releases) page.
+
+## Features
+
+### System cleanup
+
+- Clean Zypper package and repository caches.
+- Clean old Snapper snapshots according to existing retention policies.
+- Clean archived system journal logs older than seven days.
+- Optional user cache cleanup.
+- Remove unused Flatpak runtimes.
+
+### System analysis
+
+- Disk usage overview.
+- Read-only system analysis before cleanup.
+- Visual home directory analysis.
+- Folder size indicators.
+- File manager and Filelight integration.
+- Before and after disk usage comparison.
+
+### User interface
+
+- Modern Rust/Slint interface.
+- Four selectable themes: Green, Purple, Light and Black.
+- Persistent theme settings.
+- Clear confirmation dialogs.
+- Live progress indicators.
+- Detailed cleanup results.
+- Operation log with clipboard support.
+- Responsive interface during background operations.
+
+## Safety by design
+
+Lin Clean follows a conservative approach to system maintenance.
+
+- No aggressive cleaning methods.
+- No intentional removal of personal documents.
+- No manual deletion of individual system snapshots.
+- No automatic modification of system configuration.
+- No permanent administrator privileges.
+- No password storage.
+- No automatic background cleanup.
+- Potentially disruptive cleanup options are disabled by default.
+
+System maintenance is performed using established Linux tools, including Zypper, Snapper, journalctl and Flatpak.
+
+Administrator operations are handled by a dedicated, restricted helper using Polkit, requiring only one authentication per system cleanup.
+
+The graphical application itself runs with normal user privileges.
+
+Lin Clean is designed to minimize risk while keeping the user informed and in control.
+
+## Technology
+
+- **Language:** Rust
+- **GUI toolkit:** Slint
+- **Authentication:** Polkit
+- **Packaging:** RPM / openSUSE Build Service
+- **Display support:** Wayland and X11
+
+## Building from source
+
+Make sure you have a compatible Rust toolchain, Cargo and the required native development libraries installed.
+
+```bash
+git clone https://github.com/kvitskjegg/lin-clean.git
+cd lin-clean
+cargo build --release --locked --bins
+```
+
+Install the privileged helper:
+
+```bash
+sudo install -D -o root -g root -m 0755 \
+    target/release/lin-clean-helper \
+    /usr/libexec/lin-clean-helper
+```
+
+Install the Polkit policy:
+
+```bash
+sudo install -D -o root -g root -m 0644 \
+    packaging/io.github.linclean.cleanup.policy \
+    /usr/share/polkit-1/actions/io.github.linclean.cleanup.policy
+```
+
+Run the application as a normal user:
+
+```bash
+./target/release/lin-clean
+```
+
+For most users, installing the prebuilt RPM package is recommended.
+
+## Linux Desktop Tools
+
+Lin Clean is part of the Linux Desktop Tools collection — a family of lightweight graphical utilities designed to make everyday Linux tasks easier.
+
+- [Zypper GUI](https://github.com/kvitskjegg/zypper-gui) — Package management
+- [Alien GUI](https://github.com/kvitskjegg/alien-gui) — Package conversion
+- [Plocate GUI](https://github.com/kvitskjegg/plocate-gui) — File search
+- [Systeminfo](https://github.com/kvitskjegg/systeminfo) — System information
+
+Visit the [Linux Desktop Tools website](https://linuxdesktoptools.rf.gd/) for more information.
+
+## Links
+
+- [Official website](https://linuxdesktoptools.rf.gd/)
+- [openSUSE Build Service](https://build.opensuse.org/package/show/home:bjarte_k/lin-clean)
+- [Downloads](https://software.opensuse.org/download.html?project=home%3Abjarte_k&package=lin-clean)
+- [GitHub Releases](https://github.com/kvitskjegg/lin-clean/releases)
+- [Report an issue](https://github.com/kvitskjegg/lin-clean/issues)
+
+## License
+
+Lin Clean is free and open-source software licensed under the GNU General Public License, version 3 or later.
+
+Copyright © 2026 Bjarte Kaldestad.
+
+---
+
+**Linux Desktop Tools — Making everyday Linux tasks simpler.**
 # Lin Clean 2.0.0
 
 Safe system cleaner for openSUSE — Linux Desktop Tools.
