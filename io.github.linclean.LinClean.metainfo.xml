@@ -6,8 +6,19 @@
   <project_license>GPL-3.0-or-later</project_license>
 
   <name>Lin Clean</name>
-  <summary>Simple GUI cleaner for openSUSE systems</summary>
-
+  <summary>Lightweight and safe system cleaner for openSUSE</summary>
+  <release version="2.0.0" date="2026-12-14">
+    <description>
+      <p>Completely rewritten in Rust using the Slint toolkit.</p>
+      <ul>
+        <li>Modern interface with four selectable themes</li>
+        <li>Read-only system and home folder analysis</li>
+        <li>Improved disk usage statistics</li>
+        <li>Single Polkit authentication for system cleanup</li>
+        <li>Live progress and detailed cleanup results</li>
+      </ul>
+    </description>
+  </release>
   <description>
     <p>
       Lin Clean is a simple graphical tool for cleaning safe-to-remove system data on openSUSE systems.

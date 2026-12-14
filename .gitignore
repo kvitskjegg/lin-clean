@@ -1,0 +1,6 @@
+/target/
+/vendor/
+/.cargo/
+*.tar.gz
+*.tar.xz
+*.rpm

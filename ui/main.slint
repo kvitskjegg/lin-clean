@@ -1,0 +1,222 @@
+import { Theme } from "theme.slint";
+export { Theme } from "theme.slint";
+import { TextEdit, ScrollView } from "std-widgets.slint";
+component Label inherits Text { color: Theme.foreground; font-size: 14px; vertical-alignment: center; }
+component Muted inherits Label { color: Theme.muted; font-size: 12px; }
+component Action inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected: false;
+    in property <bool> navigation: false;
+    in property <bool> primary: false;
+    in property <bool> enabled: true;
+    callback clicked;
+    height: 38px;
+    min-width: 100px;
+    background: primary && enabled ? Theme.accent : selected ? Theme.active : touch.has-hover && enabled ? Theme.border : navigation ? Theme.sidebar : Theme.surface;
+    border-color: Theme.border; border-width: navigation && !selected ? 0px : 1px; border-radius: 6px;
+    Label { text: root.label; horizontal-alignment: root.navigation ? left : center; x: root.navigation ? 12px : 0px; width: parent.width - self.x; color: !root.enabled ? Theme.muted : root.primary ? Theme.background : root.selected ? Theme.accent : Theme.foreground; }
+    touch := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+}
+component CheckBox inherits Rectangle {
+    in property <string> text;
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    height: 23px;
+    HorizontalLayout { spacing: 10px;
+        Rectangle { width: 18px; height: 18px; border-radius: 4px; border-width: 1px; border-color: root.enabled ? Theme.accent : Theme.border; background: root.checked && root.enabled ? Theme.accent : Theme.background;
+            Text { text: root.checked ? "✓" : ""; color: root.enabled ? Theme.background : Theme.muted; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+        }
+        Label { text: root.text; horizontal-stretch: 1; color: root.enabled ? Theme.foreground : Theme.muted; }
+    }
+    TouchArea { enabled: root.enabled; clicked => { root.checked = !root.checked; } }
+}
+component Spinner inherits Rectangle {
+    width: 34px; height: 34px;
+    in property <int> frame: 0;
+    for dot[i] in 8: Rectangle {
+        width: 5px; height: 5px; border-radius: 3px;
+        x: i == 0 || i == 4 ? 14px : i == 1 || i == 3 ? 23px : i == 2 ? 26px : i == 6 ? 2px : 5px;
+        y: i == 0 ? 2px : i == 1 || i == 7 ? 5px : i == 2 || i == 6 ? 14px : i == 3 || i == 5 ? 23px : 26px;
+        background: Theme.accent;
+        opacity: i == root.frame ? 1.0 : 0.25;
+    }
+}
+component Panel inherits Rectangle {
+    background: Theme.surface; border-color: Theme.border; border-width: 1px; border-radius: 8px;
+}
+export struct FolderRow { name: string, path: string, size: string, fraction: float }
+export struct AnalysisRow { name: string, size: string, detail: string }
+export component MainWindow inherits Window {
+    title: "Lin Clean 2.0.0";
+    preferred-width: 960px; preferred-height: 780px; min-width: 800px; min-height: 740px;
+    background: Theme.background;
+    in property <string> disk: "Checking storage…";
+    in property <float> usage: 0;
+    in property <string> home: "—";
+    in property <string> snapshots: "—";
+    in property <string> before: "—";
+    in property <string> after: "—";
+    in property <string> reclaimed: "—";
+    in property <string> log: "Ready.\n";
+    in property <string> status: "Ready";
+    in property <bool> busy: false;
+    in property <bool> has-zypper: false;
+    in property <bool> has-snapper: false;
+    in property <bool> has-journal: false;
+    in property <bool> has-flatpak: false;
+    in property <bool> has-filelight: false;
+    in-out property <bool> zypper: true;
+    in-out property <bool> snapper: true;
+    in-out property <bool> journal: true;
+    in-out property <bool> cache: false;
+    in-out property <bool> flatpak: false;
+    in-out property <bool> confirm: false;
+    in-out property <bool> result: false;
+    in property <bool> cleaning: false;
+    in property <bool> success: false;
+    in property <int> completed: 0;
+    in property <int> total: 0;
+    in property <int> failed: 0;
+    in property <string> current-step: "";
+    in property <string> step-detail: "";
+    in-out property <int> frame: 0;
+    Timer { interval: 100ms; running: root.busy; triggered => { root.frame = root.frame == 7 ? 0 : root.frame + 1; } }
+
+    in-out property <bool> folders-page: false;
+    in-out property <bool> analysis-page: false;
+    in property <[FolderRow]> folder-rows;
+    in property <[AnalysisRow]> analysis-rows;
+    in property <string> folder-note: "";
+    callback analyse-system(); callback open-folder(string); callback copy-log();
+    callback refresh(); callback clean(); callback analyse-home(); callback filelight(); callback clear-log(); callback save-theme(int);
+    VerticalLayout { spacing: 0px;
+        Rectangle { height: 62px; background: Theme.sidebar;
+            HorizontalLayout { padding: 16px; Label { text: "Lin Clean"; font-size: 24px; font-weight: 700; color: Theme.accent; } Muted { text: "Linux Desktop Tools"; horizontal-alignment: right; } }
+        }
+        VerticalLayout { padding: 18px; spacing: 10px; vertical-stretch: 1;
+            HorizontalLayout { spacing: 8px;
+                Label { text: root.folders-page ? "Home folder analysis" : root.analysis-page ? "System analysis" : "Safe system cleaner for openSUSE"; font-size: 20px; horizontal-stretch: 1; }
+                if !root.folders-page && !root.analysis-page: Action { width: 155px; label: "Analyse system"; enabled: !root.busy && !root.confirm; clicked => { root.analysis-page = true; root.analyse-system(); } }
+                Action { width: 155px; label: root.folders-page || root.analysis-page ? "Back" : "Analyse Home"; enabled: !root.busy && !root.confirm; clicked => { if root.folders-page || root.analysis-page { root.folders-page = false; root.analysis-page = false; } else { root.folders-page = true; root.analyse-home(); } } }
+            }
+            if root.folders-page: VerticalLayout { spacing: 8px;
+                Muted { text: root.folder-note; wrap: word-wrap; }
+                ScrollView { vertical-stretch: 1; content-width: self.width;
+                    VerticalLayout { spacing: 5px; padding: 4px;
+                        for folder in root.folder-rows: Panel { height: 62px;
+                            HorizontalLayout { padding: 8px; spacing: 12px;
+                                VerticalLayout { horizontal-stretch: 1; spacing: 5px;
+                                    HorizontalLayout { Label { text: folder.name; overflow: elide; horizontal-stretch: 1; } Label { text: folder.size; horizontal-alignment: right; } }
+                                    Rectangle { height: 6px; background: Theme.border; border-radius: 3px; Rectangle { x: 0px; width: parent.width * folder.fraction; height: parent.height; background: Theme.accent; border-radius: 3px; } }
+                                }
+                                Action { width: 100px; label: "Open folder"; enabled: !root.busy; clicked => { root.open-folder(folder.path); } }
+                            }
+                        }
+                    }
+                }
+                HorizontalLayout { spacing: 8px; Action { label: "Refresh folders"; enabled: !root.busy; clicked => { root.analyse-home(); } } Action { label: "Open Filelight"; enabled: !root.busy && root.has-filelight; clicked => { root.filelight(); } } }
+            }
+            if root.analysis-page: VerticalLayout { spacing: 8px;
+                Muted { text: "Read-only analysis. Allocated sizes are estimates of data present, not guaranteed freed space. No files are deleted."; wrap: word-wrap; }
+                ScrollView { vertical-stretch: 1; content-width: self.width;
+                    VerticalLayout { spacing: 8px; padding: 4px;
+                        for item in root.analysis-rows: Panel { height: 90px;
+                            VerticalLayout { padding: 12px; spacing: 6px;
+                                HorizontalLayout { Label { text: item.name; font-weight: 700; horizontal-stretch: 1; } Label { text: item.size; color: Theme.accent; } }
+                                Muted { text: item.detail; wrap: word-wrap; }
+                            }
+                        }
+                    }
+                }
+                Action { label: "Refresh analysis"; enabled: !root.busy; clicked => { root.analyse-system(); } }
+            }
+            if !root.folders-page && !root.analysis-page: VerticalLayout { spacing: 10px; vertical-stretch: 1;
+                Panel { height: 116px; VerticalLayout { padding: 12px; spacing: 5px;
+                    HorizontalLayout { Label { text: "Storage overview"; font-weight: 700; horizontal-stretch: 1; } Action { width: 110px; height: 28px; label: "Refresh"; enabled: !root.busy && !root.confirm; clicked => { root.refresh(); } } }
+                    Label { text: root.disk; }
+                    Rectangle { height: 10px; background: Theme.border; border-radius: 5px; Rectangle { x: 0px; width: parent.width * root.usage; height: parent.height; background: Theme.accent; border-radius: 5px; } }
+                    Muted { text: "Home: " + root.home + "    |    Snapshots: " + root.snapshots; }
+                } }
+                Panel { height: 60px; HorizontalLayout { padding: 10px; spacing: 12px;
+                    VerticalLayout { Muted { text: "Before (used /)"; } Label { text: root.before; } }
+                    VerticalLayout { Muted { text: "After (used /)"; } Label { text: root.after; } }
+                    VerticalLayout { Muted { text: "Net space change (/)"; } Label { text: root.reclaimed; color: Theme.accent; font-weight: 700; } }
+                } }
+                Panel { height: 190px; VerticalLayout { padding: 12px; spacing: 3px;
+                    Label { text: "Cleanup options"; font-weight: 700; }
+                    if root.has-zypper: CheckBox { text: root.has-zypper ? "Package cache (Zypper)" : "Package cache (unavailable)"; checked <=> root.zypper; enabled: !root.busy && !root.confirm && root.has-zypper; }
+                    if root.has-snapper: CheckBox { text: root.has-snapper ? "Old snapshots (Snapper retention policy)" : "Old snapshots (unavailable)"; checked <=> root.snapper; enabled: !root.busy && !root.confirm && root.has-snapper; }
+                    if root.has-journal: CheckBox { text: "Archived journal logs older than 7 days"; checked <=> root.journal; enabled: !root.busy && !root.confirm && root.has-journal; }
+                    CheckBox { text: "User cache (~/.cache) — close applications first"; checked <=> root.cache; enabled: !root.busy && !root.confirm; }
+                    if root.has-flatpak: CheckBox { text: root.has-flatpak ? "Unused Flatpak runtimes (user installation)" : "Unused Flatpak runtimes (not installed)"; checked <=> root.flatpak; enabled: !root.busy && !root.confirm && root.has-flatpak; }
+                    Muted { text: "No manual snapshot deletion or free-space wiping."; }
+                } }
+                HorizontalLayout { spacing: 8px;
+                    Action { label: root.cleaning ? "Cleaning…" : "Run cleaner"; primary: true; enabled: !root.busy && !root.confirm && ((root.zypper && root.has-zypper) || (root.snapper && root.has-snapper) || (root.journal && root.has-journal) || root.cache || (root.flatpak && root.has-flatpak)); clicked => { root.confirm = true; } }
+                    Action { label: "Open Filelight"; enabled: !root.busy && !root.confirm && root.has-filelight; clicked => { root.filelight(); } }
+                    Action { label: "Copy log"; enabled: !root.busy && !root.confirm; clicked => { root.copy-log(); } }
+                    Action { label: "Clear log"; enabled: !root.busy && !root.confirm; clicked => { root.clear-log(); } }
+                }
+
+                TextEdit { text: root.log; read-only: true; vertical-stretch: 1; min-height: 110px; }
+            }
+            if root.busy: HorizontalLayout { height: 38px; spacing: 12px; Spinner { frame: root.frame; } Label { text: root.status; color: Theme.accent; horizontal-stretch: 1; } }
+            HorizontalLayout { spacing: 6px; Muted { text: "Theme"; horizontal-stretch: 1; } for name[i] in ["Green", "Purple", "Light", "Black"]: Action { label: name; min-width: 65px; height: 28px; selected: Theme.index == i; enabled: !root.confirm && !root.cleaning && !root.result; clicked => { Theme.index = i; root.save-theme(i); } } }
+        }
+        Rectangle { height: 34px; background: Theme.sidebar; HorizontalLayout { padding-left: 12px; padding-right: 12px; Muted { text: root.status; horizontal-stretch: 1; } Muted { text: "2.0.0"; horizontal-alignment: right; } } }
+    }
+    if root.confirm || root.cleaning || root.result: Rectangle {
+        x: 0px; y: 0px; width: root.width; height: root.height;
+        background: #00000099;
+        TouchArea { }
+        Panel {
+            width: min(parent.width - 48px, 540px);
+            height: root.confirm ? 360px : root.cleaning ? 270px : 300px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-color: Theme.accent;
+            border-width: 2px;
+            if root.confirm: VerticalLayout { padding: 22px; spacing: 10px;
+                Label { text: "Confirm cleanup"; font-size: 23px; font-weight: 700; color: Theme.accent; }
+                Label { text: "The following operations will be performed:"; }
+                if root.zypper && root.has-zypper: Label { text: "✓  Clean package cache"; }
+                if root.snapper && root.has-snapper: Label { text: "✓  Clean old snapshots"; }
+                if root.journal && root.has-journal: Label { text: "✓  Clean archived journal logs"; }
+                if root.cache: Label { text: "✓  Clean user cache"; }
+                if root.flatpak && root.has-flatpak: Label { text: "✓  Remove unused user Flatpak runtimes"; }
+                Rectangle { vertical-stretch: 1; }
+                Muted { text: "Administrator authentication may be required once."; }
+                Label { text: "Changes cannot be undone."; }
+                HorizontalLayout { spacing: 12px;
+                    Action { label: "Cancel"; clicked => { root.confirm = false; } }
+                    Action { label: "Start cleanup"; primary: true; clicked => { root.confirm = false; root.clean(); } }
+                }
+            }
+            if root.cleaning: VerticalLayout { padding: 24px; spacing: 12px;
+                HorizontalLayout { spacing: 12px; Spinner { frame: root.frame; } Label { text: "Cleaning system…"; font-size: 23px; font-weight: 700; color: Theme.accent; horizontal-stretch: 1; } }
+                Label { text: root.current-step; font-size: 17px; }
+                Muted { text: root.step-detail; wrap: word-wrap; }
+                Rectangle { height: 10px; background: Theme.border; border-radius: 5px;
+                    Rectangle { x: 0px; width: parent.width * (root.total > 0 ? 1.0 * root.completed / root.total : 0); height: parent.height; background: Theme.accent; border-radius: 5px; }
+                }
+                Label { text: "Processed: " + root.completed + " / " + root.total + "  |  Failed: " + root.failed; }
+                Rectangle { vertical-stretch: 1; }
+                Muted { text: "Please keep Lin Clean open until cleanup is complete."; }
+            }
+            if root.result: VerticalLayout { padding: 24px; spacing: 12px;
+                Label { text: root.success ? "Cleanup completed" : "Cleanup finished with errors"; font-size: 22px; font-weight: 700; color: root.success ? Theme.success : Theme.accent; }
+                Label { text: root.reclaimed; font-size: 30px; font-weight: 700; color: Theme.accent; horizontal-alignment: center; }
+                Muted { text: "Measured net change on root filesystem"; horizontal-alignment: center; }
+                HorizontalLayout { spacing: 16px;
+                    VerticalLayout { Muted { text: "Before"; } Label { text: root.before; } }
+                    VerticalLayout { Muted { text: "After"; } Label { text: root.after; } }
+                }
+                Label { text: "Successful: " + (root.completed - root.failed) + " / " + root.total + "  |  Failed: " + root.failed; }
+                Muted { text: root.success ? "See the operation log for details." : "Check the operation log for errors."; }
+                Rectangle { vertical-stretch: 1; }
+                Action { label: "Done"; primary: true; clicked => { root.result = false; } }
+            }
+        }
+    }
+
+}

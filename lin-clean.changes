@@ -1,4 +1,17 @@
 -------------------------------------------------------------------
+Mon Dec 14 10:30:00 UTC 2026 - Bjarte Kaldestad
+
+- Update to version 2.0.0
+- Complete rewrite from Python/Tkinter to Rust/Slint.
+- Add four selectable themes with persistent settings.
+- Add read-only system and home folder analysis.
+- Improve disk usage and reclaimed space reporting.
+- Add visual progress and cleanup result dialogs.
+- Introduce a dedicated privileged cleanup helper.
+- Use single Polkit authentication for system cleanup.
+- Remove Python and Tkinter dependencies.
+- Preserve existing application ID and desktop integration.
+-------------------------------------------------------------------
 Wed Apr 08 2026 - you@example.invalid
 
 - Initial package
