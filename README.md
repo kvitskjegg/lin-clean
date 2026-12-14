@@ -11,6 +11,14 @@ Lin Clean is a lightweight graphical system cleaner for openSUSE, built with Rus
 
 Designed for users who want a clean and well-maintained Linux system without unnecessary complexity or aggressive cleaning methods.
 
+## Screenshots
+
+| Main window | System analysis |
+|---|---|
+| ![](screenshots/main.png) | ![](screenshots/analysis.png) |
+| **Home folder analysis** | **Cleanup results** |
+| ![](screenshots/folders.png) | ![](screenshots/results.png) |
+
 ## Download & Installation
 
 ### Recommended — openSUSE RPM packages
